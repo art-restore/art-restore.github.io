@@ -15,9 +15,9 @@ Image.MAX_IMAGE_PIXELS = 200_000_000
 SITE_TITLE  = "ART-RESTORE"
 SUBTITLE    = "Реставрация, колоризация и оживление старых фотографий"
 
-TG_URL   = "https://t.me/ВАШ_НИК"          # ссылка на Telegram
-MAX_URL  = "https://max.ru/u/ВАШ_ИД"       # ссылка на профиль MAX
-EMAIL    = "sergart-ai@yandex.ry"          # e-mail
+TG_URL   = "https://t.me/artemov2021"          # ссылка на Telegram
+MAX_URL  = "https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo"       # ссылка на профиль MAX
+EMAIL    = "sergart-ai@yandex.ru"          # e-mail
 
 FONT_FILE = "fonts/PlayfairDisplay-Bold.ttf"            # например "fonts/PlayfairDisplay.ttf"
 
