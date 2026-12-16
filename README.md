@@ -1,3 +1,3 @@
-# art-restore
-My Very Own Art Restore Project
+# Art Restore
+Восстановление, колоризация и оживление фотографий с помощью ИИ
 

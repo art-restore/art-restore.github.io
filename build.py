@@ -12,8 +12,9 @@ Image.MAX_IMAGE_PIXELS = 200_000_000
 
 # ============================ НАСТРОЙКИ ============================
 
-SITE_TITLE  = "ART-RESTORE"
+SITE_TITLE  = "Бережно восстановим ваши фотографии"
 SUBTITLE    = "Реставрация, колоризация и оживление старых фотографий"
+FOOTER_TITLE  = "ART Restore &#169; 2026"
 
 TG_URL   = "https://t.me/artemov2021"          # ссылка на Telegram
 MAX_URL  = "https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo"       # ссылка на профиль MAX
@@ -26,6 +27,8 @@ SLIDER_WIDTH   = 800    # макс. ширина слайдера в разде�
 ALIVE_PREVIEW  = 500    # ширина превью фото/видео в разделе "Оживление"
 NEURO_PREVIEW  = 500    # ширина превью вариантов в разделе "Нейрофото"
 BEFORE_PREVIEW = 280    # ширина исходника в разделе "Нейрофото"
+NEURO_CAP_SIZE = 20     # размер подписи варианта в разделе "Нейрофото"
+NEURO_SUB_SIZE = 16     # размер описания варианта в разделе "Нейрофото"
 PAGE_MAX_WIDTH = 1680   # макс. ширина контента страницы
 
 SECTION_LEADS = {
@@ -325,8 +328,8 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .nitem { margin:0; }
 .nitem img { display:block; width:100%; border-radius:10px; cursor:zoom-in; }
 .nitem figcaption { margin-top:8px; }
-.nitem .cap { font-weight:600; font-size:15px; }
-.nitem .sub { color:#6b5d4e; font-size:13px; margin-top:2px; white-space:pre-line; }
+.nitem .cap { font-weight:600; font-size:@@NCAP@@px; }
+.nitem .sub { color:#6b5d4e; font-size:@@NSUB@@px; margin-top:2px; white-space:pre-line; }
 section.contacts { background:#2b2118; color:#f5efe4; border-color:#2b2118; }
 section.contacts h2 { color:#f5efe4; }
 section.contacts p { color:#cfc4b2; margin-bottom:18px; }
@@ -334,6 +337,11 @@ section.contacts p { color:#cfc4b2; margin-bottom:18px; }
 .btns { display:flex; gap:12px; flex-wrap:wrap; }
 .btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#8a5a2b; color:#fff; text-decoration:none; font-weight:600; }
 .btn:hover { background:#a06a34; }
+.email-line { margin-top:14px; font-size:15px; color:#cfc4b2; }
+.email { color:#f5efe4; cursor:pointer; border-bottom:1px dashed #b08d57; user-select:all; }
+.email:hover { color:#ffd9a0; }
+.email.copied { color:#b8e0a0; border-bottom-color:#b8e0a0; }
+.hint { margin-left:8px; font-size:12px; color:#8a7a66; }
 .logo { height:150px; width:auto; }
 #lightbox { position:fixed; inset:0; background:rgba(15,10,5,.9); display:none; align-items:center; justify-content:center; z-index:50; cursor:zoom-out; }
 #lightbox.open { display:flex; }
@@ -366,6 +374,26 @@ document.querySelectorAll('img[data-full]').forEach(function (img) {
 });
 lb.addEventListener('click', function () { lb.classList.remove('open'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+document.querySelectorAll('.email').forEach(function (el) {
+  el.addEventListener('click', function () {
+    var t = el.getAttribute('data-copy');
+    function done() {
+      var old = el.textContent;
+      el.classList.add('copied');
+      el.textContent = 'скопировано!';
+      setTimeout(function () { el.textContent = old; el.classList.remove('copied'); }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done).catch(fallback);
+    } else { fallback(); }
+  });
+});
 """
 
 # ------------------------- СБОРКА HTML -------------------------
@@ -422,16 +450,20 @@ def build_html(works):
         ('<section id="contacts" class="block contacts">'
          '<div class="c-row"><div>'
          '<h2>Как заказать</h2>'
-         '<p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. '
+         '<p>Пришлите фотографию в мессенджер или по почте - отвечу с оценкой и сроком. '
          'Оплата после утверждения результата, по QR-коду СБП.</p>'
          '<div class="btns">'
          '<a class="btn" href="%s">Telegram</a>'
          '<a class="btn" href="%s">MAX</a>'
          '<a class="btn" href="mailto:%s">E-mail</a>'
-         '</div></div>%s</div></section>')
-        % (TG_URL, MAX_URL, EMAIL, logo_html))
+         '</div>'
+         '<div class="email-line">Почта: '
+         '<span class="email" data-copy="%s" title="Нажмите, чтобы скопировать адрес">%s</span>'
+         '<span class="hint">- нажмите на адрес, чтобы скопировать</span></div>'
+         '</div>%s</div></section>')
+        % (TG_URL, MAX_URL, esc(EMAIL), esc(EMAIL), esc(EMAIL), logo_html))
 
-    body.append('<footer>%s</footer>' % esc(SITE_TITLE))
+    body.append('<footer>%s</footer>' % FOOTER_TITLE)
     body.append('<div id="lightbox"><img src="" alt=""></div>')
     body.append('</div>')
     return "\n".join(body)
@@ -458,6 +490,8 @@ def assemble():
     css = css.replace("@@ALIVE@@", str(ALIVE_PREVIEW))
     css = css.replace("@@NEURO@@", str(NEURO_PREVIEW))
     css = css.replace("@@BEFORE@@", str(BEFORE_PREVIEW))
+    css = css.replace("@@NCAP@@", str(NEURO_CAP_SIZE))
+    css = css.replace("@@NSUB@@", str(NEURO_SUB_SIZE))
 
     html = ('<!DOCTYPE html>\n<html lang="ru">\n<head>\n'
             '<meta charset="utf-8">\n'

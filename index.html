@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ART-RESTORE</title>
+<title>Бережно восстановим ваши фотографии</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:#faf6ef; color:#2b2118; font:16px/1.55 -apple-system,'Segoe UI',Roboto,Arial,sans-serif; }
@@ -48,8 +48,8 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .nitem { margin:0; }
 .nitem img { display:block; width:100%; border-radius:10px; cursor:zoom-in; }
 .nitem figcaption { margin-top:8px; }
-.nitem .cap { font-weight:600; font-size:15px; }
-.nitem .sub { color:#6b5d4e; font-size:13px; margin-top:2px; white-space:pre-line; }
+.nitem .cap { font-weight:600; font-size:20px; }
+.nitem .sub { color:#6b5d4e; font-size:16px; margin-top:2px; white-space:pre-line; }
 section.contacts { background:#2b2118; color:#f5efe4; border-color:#2b2118; }
 section.contacts h2 { color:#f5efe4; }
 section.contacts p { color:#cfc4b2; margin-bottom:18px; }
@@ -57,6 +57,11 @@ section.contacts p { color:#cfc4b2; margin-bottom:18px; }
 .btns { display:flex; gap:12px; flex-wrap:wrap; }
 .btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#8a5a2b; color:#fff; text-decoration:none; font-weight:600; }
 .btn:hover { background:#a06a34; }
+.email-line { margin-top:14px; font-size:15px; color:#cfc4b2; }
+.email { color:#f5efe4; cursor:pointer; border-bottom:1px dashed #b08d57; user-select:all; }
+.email:hover { color:#ffd9a0; }
+.email.copied { color:#b8e0a0; border-bottom-color:#b8e0a0; }
+.hint { margin-left:8px; font-size:12px; color:#8a7a66; }
 .logo { height:150px; width:auto; }
 #lightbox { position:fixed; inset:0; background:rgba(15,10,5,.9); display:none; align-items:center; justify-content:center; z-index:50; cursor:zoom-out; }
 #lightbox.open { display:flex; }
@@ -71,7 +76,7 @@ footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; 
 </head>
 <body>
 <div class="wrap">
-<header class="hero"><h1>ART-RESTORE</h1><p>Реставрация, колоризация и оживление старых фотографий</p></header>
+<header class="hero"><h1>Бережно восстановим ваши фотографии</h1><p>Реставрация, колоризация и оживление старых фотографий</p></header>
 <nav><ul><li><a href="#restore">Реставрация и колоризация</a></li><li><a href="#alive">Оживление фотографий</a></li><li><a href="#neuro">Нейрофото</a></li><li><a href="#contacts">Контакты</a></li></ul></nav>
 <section id="restore" class="block">
 <h2>Реставрация и колоризация</h2>
@@ -98,10 +103,10 @@ footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; 
 <section id="neuro" class="block">
 <h2>Нейрофото</h2>
 <p class="lead">Портреты в образах: тот же человек - другая эпоха и стилистика.</p>
-<div class="work"><h3 class="work-title">newYear</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\01\before.jpg" alt="" data-full="assets\neuro\01\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\01\v1.jpg" alt="" data-full="assets\neuro\01\full1.jpg"><figcaption><div class="cap">Вариант 1</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\01\v2.jpg" alt="" data-full="assets\neuro\01\full2.jpg"><figcaption><div class="cap">Вариант 2</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">sergart</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\02\before.jpg" alt="" data-full="assets\neuro\02\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\02\v1.jpg" alt="" data-full="assets\neuro\02\full1.jpg"><figcaption><div class="cap">Викинг</div><div class="sub">Мы в море родились - умрём на море...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v2.jpg" alt="" data-full="assets\neuro\02\full2.jpg"><figcaption><div class="cap">Картина</div><div class="sub">Дон Серхио</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v3.jpg" alt="" data-full="assets\neuro\02\full3.jpg"><figcaption><div class="cap">He's a pirate!</div><div class="sub">Смекаешь?</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v4.jpg" alt="" data-full="assets\neuro\02\full4.jpg"><figcaption><div class="cap">Фильм нуар</div><div class="sub">"Опыт научил меня никогда не доверять полицейским. Только подумаешь, что один из них ничего, а он вдруг становится честным..."</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v5.jpg" alt="" data-full="assets\neuro\02\full5.jpg"><figcaption><div class="cap">Студия Ghibli</div><div class="sub">"Перестань стараться. Гуляй подольше. Смотри на пейзажи. Дремли в полдень."</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v6.jpg" alt="" data-full="assets\neuro\02\full6.jpg"><figcaption><div class="cap">Lego</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">sibling</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\03\before.jpg" alt="" data-full="assets\neuro\03\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\03\v1.jpg" alt="" data-full="assets\neuro\03\full1.jpg"><figcaption><div class="cap">Новый год !</div></figcaption></figure></div></div>
+<div class="work"><h3 class="work-title">Новый год !</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\01\before.jpg" alt="" data-full="assets\neuro\01\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\01\v1.jpg" alt="" data-full="assets\neuro\01\full1.jpg"><figcaption><div class="cap">Утром...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\01\v2.jpg" alt="" data-full="assets\neuro\01\full2.jpg"><figcaption><div class="cap">... и вечером</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Нейро-фото</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\02\before.jpg" alt="" data-full="assets\neuro\02\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\02\v1.jpg" alt="" data-full="assets\neuro\02\full1.jpg"><figcaption><div class="cap">Викинг</div><div class="sub">Мы в море родились - умрём на море...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v2.jpg" alt="" data-full="assets\neuro\02\full2.jpg"><figcaption><div class="cap">Картина</div><div class="sub">Дон Серхио</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v3.jpg" alt="" data-full="assets\neuro\02\full3.jpg"><figcaption><div class="cap">He's a pirate!</div><div class="sub">Смекаешь?</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v4.jpg" alt="" data-full="assets\neuro\02\full4.jpg"><figcaption><div class="cap">Фильм нуар</div><div class="sub">"Опыт научил меня никогда не доверять полицейским. Только подумаешь, что один из них ничего, а он вдруг становится честным..."</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v5.jpg" alt="" data-full="assets\neuro\02\full5.jpg"><figcaption><div class="cap">Студия Ghibli</div><div class="sub">"Перестань стараться. Гуляй подольше. Смотри на пейзажи. Дремли в полдень."</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v6.jpg" alt="" data-full="assets\neuro\02\full6.jpg"><figcaption><div class="cap">Lego</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Дети и зима</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\03\before.jpg" alt="" data-full="assets\neuro\03\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\03\v1.jpg" alt="" data-full="assets\neuro\03\full1.jpg"><figcaption><div class="cap">Новый год !</div></figcaption></figure></div></div>
 </section>
-<section id="contacts" class="block contacts"><div class="c-row"><div><h2>Как заказать</h2><p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. Оплата после утверждения результата, по QR-коду СБП.</p><div class="btns"><a class="btn" href="https://t.me/artemov2021">Telegram</a><a class="btn" href="https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo">MAX</a><a class="btn" href="mailto:sergart-ai@yandex.ru">E-mail</a></div></div><img class="logo" src="assets/logo.png" alt=""></div></section>
-<footer>ART-RESTORE</footer>
+<section id="contacts" class="block contacts"><div class="c-row"><div><h2>Как заказать</h2><p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. Оплата после утверждения результата, по QR-коду СБП.</p><div class="btns"><a class="btn" href="https://t.me/artemov2021">Telegram</a><a class="btn" href="https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo">MAX</a><a class="btn" href="mailto:sergart-ai@yandex.ru">E-mail</a></div><div class="email-line">Почта: <span class="email" data-copy="sergart-ai@yandex.ru" title="Нажмите, чтобы скопировать адрес">sergart-ai@yandex.ru</span><span class="hint">- нажмите на адрес, чтобы скопировать</span></div></div><img class="logo" src="assets/logo.png" alt=""></div></section>
+<footer>ART Restore &#169; 2026</footer>
 <div id="lightbox"><img src="" alt=""></div>
 </div>
 <script>
@@ -124,6 +129,26 @@ document.querySelectorAll('img[data-full]').forEach(function (img) {
 });
 lb.addEventListener('click', function () { lb.classList.remove('open'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+document.querySelectorAll('.email').forEach(function (el) {
+  el.addEventListener('click', function () {
+    var t = el.getAttribute('data-copy');
+    function done() {
+      var old = el.textContent;
+      el.classList.add('copied');
+      el.textContent = 'скопировано!';
+      setTimeout(function () { el.textContent = old; el.classList.remove('copied'); }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done).catch(fallback);
+    } else { fallback(); }
+  });
+});
 </script>
 </body>
 </html>
