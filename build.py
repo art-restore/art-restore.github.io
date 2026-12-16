@@ -1,514 +1,481 @@
 # -*- coding: utf-8 -*-
-"""
-Генератор лендинга art-restore: restore / alive / neuro -> index.html + assets/
-Запуск: python build.py   (зависимость: pillow)
-"""
-import html
-import re
-import shutil
-import sys
+# build.py - сборка лендинга art-restore
+# Запуск: python build.py  (в корне проекта, рядом с папкой images/)
+# Результат: index.html + каталог assets/
+
+import re, shutil, warnings
 from pathlib import Path
+from PIL import Image, ImageFilter
 
-try:
-    from PIL import Image, ImageFilter
-except ImportError:
-    sys.exit("Нужен Pillow:  pip install pillow")
+warnings.filterwarnings("ignore")
+Image.MAX_IMAGE_PIXELS = 200_000_000
 
-# ============================== НАСТРОЙКИ ==============================
-SITE_TITLE   = "Старые фотографии снова как живые"
-SUBTITLE     = ("Реставрация, колоризация и оживление старых фотографий. "
-                "Бережно, с сохранением лиц и характеров.")
-SITE_URL     = ""          # можно оставить пустым
+# ============================ НАСТРОЙКИ ============================
 
-TELEGRAM     = "https://t.me/ВАШ_НИК"          # "" чтобы скрыть кнопку
-MAX_URL      = "https://max.ru/u/XXXX"         # "" чтобы скрыть кнопку
-EMAIL        = "you@example.ru"                # "" чтобы скрыть кнопку
+SITE_TITLE  = "ART-RESTORE"
+SUBTITLE    = "Реставрация, колоризация и оживление старых фотографий"
 
-# Своий шрифт для заголовков: положите файл (ttf/otf/woff/woff2) в папку fonts/
-# и укажите имя, например "fonts/Prata-Regular.ttf". Пустая строка "" — без своего шрифта.
-FONT_FILE    = "fonts/PlayfairDisplay-Bold.ttf"
+TG_URL   = "https://t.me/ВАШ_НИК"          # ссылка на Telegram
+MAX_URL  = "https://max.ru/u/ВАШ_ИД"       # ссылка на профиль MAX
+EMAIL    = "sergart-ai@yandex.ry"          # e-mail
 
-# Размеры (ширина в пикселях)
-NAV_FONT_SIZE   = 18    # шрифт верхнего меню
-SLIDER_WIDTH    = 800   # ширина слайдеров «до/после» (было 640)
-ALIVE_PREVIEW   = 500   # превью фото и видео в разделе «Оживление»
-NEURO_PREVIEW   = 420   # превью нейрофото (клик — полный размер)
-BEFORE_PREVIEW  = 280   # «исходник» в разделе «Нейрофото»
-# =======================================================================
+FONT_FILE = "fonts/PlayfairDisplay-Bold.ttf"            # например "fonts/PlayfairDisplay.ttf"
 
-ROOT    = Path(__file__).resolve().parent
-IMG_DIR = ROOT / "images"
-ASSETS  = ROOT / "assets"
-OUT     = ROOT / "index.html"
+NAV_FONT_SIZE  = 25     # размер шрифта верхнего меню
+SLIDER_WIDTH   = 800    # макс. ширина слайдера в разделе "Реставрация"
+ALIVE_PREVIEW  = 500    # ширина превью фото/видео в разделе "Оживление"
+NEURO_PREVIEW  = 500    # ширина превью вариантов в разделе "Нейрофото"
+BEFORE_PREVIEW = 280    # ширина исходника в разделе "Нейрофото"
+PAGE_MAX_WIDTH = 1680   # макс. ширина контента страницы
 
-IMG_EXT = {".jpg", ".jpeg", ".png", ".webp"}
-VID_EXT = {".mp4", ".webm", ".mov", ".m4v"}
-
-SECTIONS = [
-    ("restore", "Реставрация и колоризация",
-     "Убираю царапины, пятна и заломы, возвращаю естественные цвета. "
-     "Тяните ползунок, чтобы сравнить."),
-    ("alive", "Оживление фотографий",
-     "Фото начинает двигаться: взгляд, улыбка, дыхание. Нажмите ▶ на видео."),
-    ("neuro", "Нейрофото",
-     "Портрет в новом образе — по вашим фотографиям. Кликните, чтобы открыть в полном размере."),
-]
-
-NAV_LABELS = {
-    "restore": "Реставрация и колоризация",
-    "alive": "Оживление фотографий",
-    "neuro": "Нейрофото",
-    "contacts": "Контакты",
+SECTION_LEADS = {
+    "restore": "Убираю царапины, пятна и заломы, возвращаю естественные цвета. Тяните ползунок, чтобы сравнить.",
+    "alive":   "Фотография начинает двигаться и дышать. Нажмите на видео, чтобы посмотреть.",
+    "neuro":   "Портреты в образах: тот же человек - другая эпоха и стилистика.",
 }
 
+SECTION_TITLES = {
+    "restore": "Реставрация и колоризация",
+    "alive":   "Оживление фотографий",
+    "neuro":   "Нейрофото",
+}
 
-# ---------------------------- утилиты ----------------------------------
+# ===================================================================
 
-def read_text_any(p: Path) -> str:
+ROOT     = Path(".")
+IMG_DIR  = ROOT / "images"
+ASSETS   = ROOT / "assets"
+
+IMG_EXT   = {".jpg", ".jpeg", ".png", ".webp"}
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
+
+
+def read_text_any(path):
+    raw = path.read_bytes()
     for enc in ("utf-8-sig", "utf-8", "cp1251", "latin-1"):
         try:
-            return p.read_text(encoding=enc)
+            return raw.decode(enc)
         except UnicodeDecodeError:
             continue
-    return ""
+    return raw.decode("utf-8", errors="replace")
 
 
-def read_caption(p: Path):
-    lines = [l.strip() for l in read_text_any(p).splitlines() if l.strip()]
+def caption(path):
+    if not path or not path.exists():
+        return "", ""
+    lines = [l.strip() for l in read_text_any(path).splitlines() if l.strip()]
     if not lines:
         return "", ""
     return lines[0], "\n".join(lines[1:])
 
 
-def natural_key(p: Path):
-    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", p.name.lower())]
+def pretty_name(folder):
+    n = re.sub(r"^(restore|alive|neuro)[-_]+", "", folder, flags=re.I)
+    n = re.sub(r"^[\d]+[\s\-_.]+", "", n)
+    return n.replace("_", " ").replace("-", " ").strip()
 
 
-def pretty_title(folder: str) -> str:
-    name = re.sub(r"^(restore|alive|neuro)[-_]", "", folder, flags=re.I)
-    name = name.replace("-", " ").replace("_", " ").strip()
-    return (name[:1].upper() + name[1:]) if name else "Работа"
-
-
-def shrink(img: Image.Image, max_w: int) -> Image.Image:
+def shrink(img, max_w):
     if img.width > max_w:
-        return img.resize((max_w, round(img.height * max_w / img.width)), Image.LANCZOS)
-    return img
+        h = round(img.height * max_w / img.width)
+        return img.resize((max_w, h), Image.LANCZOS)
+    return img.copy()
 
 
-def save_jpg(img: Image.Image, path: Path, q=85):
+def save_jpg(img, path, q=82):
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.convert("RGB").save(path, "JPEG", quality=q, optimize=True)
+    if img.mode in ("RGBA", "P", "LA"):
+        img = img.convert("RGB")
+    img.save(path, "JPEG", quality=q, optimize=True)
 
 
-def cover(img, w, h):
-    s = max(w / img.width, h / img.height)
-    im = img.resize((max(1, round(img.width * s)), max(1, round(img.height * s))), Image.LANCZOS)
-    l, t = (im.width - w) // 2, (im.height - h) // 2
-    return im.crop((l, t, l + w, t + h))
+def fit_slider_pair(before, after, out_w):
+    # Кадр "после" задаёт пропорции; "до" вписывается целиком поверх размытого фона
+    W, H = after.width, after.height
+    W, H = out_w, round(H * out_w / W)
+    after_r = after.resize((W, H), Image.LANCZOS)
+
+    bg = before.copy()
+    bw, bh = bg.size
+    k = max(W / bw, H / bh)
+    bg = bg.resize((round(bw * k), round(bh * k)), Image.LANCZOS)
+    l = (bg.width - W) // 2
+    t = (bg.height - H) // 2
+    bg = bg.crop((l, t, l + W, t + H)).filter(ImageFilter.GaussianBlur(24))
+
+    b = before.copy()
+    b.thumbnail((W, H), Image.LANCZOS)
+    canvas = bg.convert("RGB")
+    canvas.paste(b.convert("RGB"), ((W - b.width) // 2, (H - b.height) // 2))
+    return canvas, after_r
 
 
-def fit_inside(img, w, h):
-    s = min(w / img.width, h / img.height)
-    if s >= 1:
-        return img.copy()
-    return img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
-
-
-def letterbox(before: Image.Image, w, h):
-    """Вписать before в холст w×h, пустоты залить размытым увеличением фото."""
-    bg = cover(before, w, h).filter(ImageFilter.GaussianBlur(28))
-    fg = fit_inside(before, w, h)
-    bg.paste(fg, ((w - fg.width) // 2, (h - fg.height) // 2))
-    return bg
-
-
-# ---------------------------- сканирование ------------------------------
+# ------------------------- СКАНИРОВАНИЕ -------------------------
 
 def scan():
-    works = []
-    if not IMG_DIR.is_dir():
-        sys.exit("Не найдена папка images/ — создайте её рядом со скриптом.")
+    works = {"restore": [], "alive": [], "neuro": []}
+    skipped = []
+    if not IMG_DIR.exists():
+        raise SystemExit("Нет папки images/ рядом со скриптом.")
+
     for d in sorted(IMG_DIR.iterdir()):
         if not d.is_dir():
             continue
-        kind = None
-        for k in ("restore", "alive", "neuro"):
-            if d.name.lower().startswith(k + "-"):
-                kind = k
-                break
-        if kind is None:
-            print(f"  пропущено {d.name}/ — нет префикса restore- / alive- / neuro-")
+        m = re.match(r"^(restore|alive|neuro)[-_]", d.name, flags=re.I)
+        if not m:
+            skipped.append(d.name)
             continue
-        files = [f for f in d.iterdir() if f.is_file()]
+        kind = m.group(1).lower()
+        files = list(d.iterdir())
 
-        def pick(prefix):
-            c = [f for f in files
-                 if f.stem.lower() == prefix and f.suffix.lower() in IMG_EXT]
-            return c[0] if c else None
+        def pick(stem):
+            return next((f for f in files
+                         if f.suffix.lower() in IMG_EXT and f.stem.lower() == stem), None)
 
-        before = pick("before")
-        afters = sorted([f for f in files
-                         if (f.stem.lower().startswith("after") or
-                             f.stem.lower().startswith("color")) and
-                            f.suffix.lower() in IMG_EXT], key=natural_key)
-        videos = sorted([f for f in files
-                         if f.stem.lower().startswith("video") and
-                            f.suffix.lower() in VID_EXT], key=natural_key)
-        if not afters and not videos:
-            print(f"  пропущено {d.name}/ — нет after.* или video*.*")
-            continue
+        title, desc = caption(d / "title.txt")
+        if not title:
+            title = pretty_name(d.name)
 
-        title_file = d / "title.txt"
-        title, desc = read_caption(title_file) if title_file.exists() else ("", "")
-        title = title or pretty_title(d.name)
+        w = {"dir": d, "title": title, "desc": desc}
 
-        caps = {}
-        for f in afters:
-            cap = f.with_suffix(".txt")
-            if cap.exists():
-                caps[f.name] = read_caption(cap)
+        if kind == "restore":
+            w["before"] = pick("before")
+            w["after"] = pick("after")
+            if not w["after"]:
+                skipped.append(d.name + " (нет after)")
+        elif kind == "alive":
+            w["after"] = pick("after")
+            vids = sorted(f for f in files
+                          if f.suffix.lower() in VIDEO_EXT
+                          and f.stem.lower().startswith("video"))
+            w["video"] = vids[0] if vids else None
+            if not w["after"]:
+                skipped.append(d.name + " (нет after)")
+        else:
+            w["before"] = pick("before")
+            w["variants"] = sorted(
+                (f for f in files if f.suffix.lower() in IMG_EXT
+                 and re.match(r"^after-\d+$", f.stem, flags=re.I)),
+                key=lambda f: f.stem.lower())
+            if not w["variants"]:
+                skipped.append(d.name + " (нет after-NN)")
+        works[kind].append(w)
 
-        works.append(dict(kind=kind, dir=d, title=title, desc=desc,
-                          before=before, afters=afters, videos=videos, caps=caps))
+    for s in skipped:
+        print("  пропущено:", s)
     return works
 
 
-# ---------------------------- подготовка ассетов ------------------------
+# ------------------------- АССЕТЫ -------------------------
 
-def prepare_assets(works):
-    if ASSETS.exists():
-        shutil.rmtree(ASSETS)
-    ASSETS.mkdir()
+def process_assets(works):
+    for kind, items in works.items():
+        for i, w in enumerate(items, 1):
+            base = ASSETS / kind / ("%02d" % i)
+            base.mkdir(parents=True, exist_ok=True)
 
-    # шрифт
-    font_rel = ""
-    if FONT_FILE:
-        src = ROOT / FONT_FILE
-        if src.is_file():
-            dst = ASSETS / "fonts" / src.name
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            fmt = {".ttf": "truetype", ".otf": "opentype",
-                   ".woff": "woff", ".woff2": "woff2"}[src.suffix.lower()]
-            font_rel = f"assets/fonts/{src.name}"
-            print(f"  шрифт: {src.name} ({fmt})")
-        else:
-            print(f"  ВНИМАНИЕ: файл шрифта {FONT_FILE} не найден — заголовки пойдут системным шрифтом")
-    return font_rel
-
-
-def process_images(works):
-    for w in works:
-        out_dir = ASSETS / w["dir"].name
-        out_dir.mkdir(parents=True, exist_ok=True)
-        full_dir = out_dir / "full"
-        w["asset_dir"] = out_dir
-
-        # ---- restore: слайдер 800px
-        if w["kind"] == "restore":
-            after_src = Image.open(w["afters"][0])
-            after = shrink(after_src, SLIDER_WIDTH)
-            save_jpg(after, out_dir / "after.jpg")
-            w["ar"] = (after.width, after.height)
-            if w["before"]:
+            if kind == "restore" and w.get("before") and w.get("after"):
                 b = Image.open(w["before"])
-                save_jpg(letterbox(b, after.width, after.height), out_dir / "before.jpg")
+                a = Image.open(w["after"])
+                target = min(SLIDER_WIDTH, max(a.width, 400))
+                before_c, after_c = fit_slider_pair(b, a, target)
+                save_jpg(before_c, base / "before.jpg")
+                save_jpg(after_c, base / "after.jpg")
+                w["ar"] = "%d/%d" % (after_c.width, after_c.height)
 
-        # ---- alive: превью 500 + полная версия
-        elif w["kind"] == "alive":
-            if w["afters"]:
-                src = Image.open(w["afters"][0])
-                save_jpg(shrink(src, ALIVE_PREVIEW), out_dir / "after.jpg")
-                save_jpg(shrink(src, 1400), full_dir / "after.jpg")
-            for i, v in enumerate(w["videos"], 1):
-                size = v.stat().st_size
-                if size > 100 * 1024 * 1024:
-                    print(f"  ВНИМАНИЕ: {v} больше 100 МБ ({size // 1048576} МБ) — GitHub может не принять")
-                shutil.copy2(v, out_dir / f"video{i}{v.suffix.lower()}")
+            if kind == "alive" and w.get("after"):
+                save_jpg(shrink(Image.open(w["after"]), ALIVE_PREVIEW), base / "photo.jpg")
+                if w.get("video"):
+                    dst = base / "video.mp4"
+                    shutil.copy2(w["video"], dst)
+                    if dst.stat().st_size > 100 * 1024 * 1024:
+                        print("  ! ВНИМАНИЕ:", w["video"], "больше 100 МБ - GitHub Pages его не отдаст")
 
-        # ---- neuro: превью + полные версии
-        elif w["kind"] == "neuro":
-            if w["before"]:
-                b = Image.open(w["before"])
-                save_jpg(shrink(b, BEFORE_PREVIEW), out_dir / "before.jpg")
-                save_jpg(shrink(b, 1400), full_dir / "before.jpg")
-            for i, f in enumerate(w["afters"], 1):
-                key = f"after-{i:02d}"
-                src = Image.open(f)
-                save_jpg(shrink(src, NEURO_PREVIEW), out_dir / f"{key}.jpg")
-                save_jpg(shrink(src, 1400), full_dir / f"{key}.jpg")
+            if kind == "neuro":
+                w["caps"] = []
+                if w.get("before"):
+                    save_jpg(shrink(Image.open(w["before"]), 900), base / "before.jpg")
+                for j, f in enumerate(w.get("variants", []), 1):
+                    save_jpg(shrink(Image.open(f), NEURO_PREVIEW), base / ("v%d.jpg" % j))
+                    save_jpg(shrink(Image.open(f), 1400), base / ("full%d.jpg" % j))
+                    t, dsc = caption(f.with_suffix(".txt"))
+                    if not t:
+                        t = ("Вариант %d" % j) if len(w["variants"]) > 1 else w["title"]
+                    w["caps"].append((t, dsc))
+
+    logo = IMG_DIR / "logo.png"
+    if logo.exists():
+        img = Image.open(logo).convert("RGBA")
+        if img.height > 150:
+            img = img.resize((round(img.width * 150 / img.height), 150), Image.LANCZOS)
+        ASSETS.mkdir(exist_ok=True)
+        img.save(ASSETS / "logo.png", "PNG")
+
+    if FONT_FILE and (ROOT / FONT_FILE).exists():
+        (ASSETS / "fonts").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / FONT_FILE, ASSETS / "fonts" / Path(FONT_FILE).name)
 
 
-# ---------------------------- HTML -------------------------------------
+# ------------------------- ПОМОЩНИКИ РАЗМЕТКИ -------------------------
 
+def esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def fig_caption(title, desc):
+    cap = '<div class="cap">%s</div>' % esc(title) if title else ""
+    sub = '<div class="sub">%s</div>' % esc(desc) if desc else ""
+    if not cap and not sub:
+        return ""
+    return "<figcaption>%s%s</figcaption>" % (cap, sub)
+
+
+def rel(p):
+    return str(p).replace("\\\\", "/")
+
+
+def slider_card(asset_dir, ar, title, desc):
+    return (
+        '<figure class="card">'
+        '<div class="slider" data-slider style="aspect-ratio:%s;">'
+        '<img class="s-before" src="%s" alt="" draggable="false">'
+        '<div class="s-after"><img src="%s" alt="" draggable="false"></div>'
+        '<div class="s-handle"></div>'
+        '<span class="s-lbl before">Было</span><span class="s-lbl after">Стало</span>'
+        '</div>%s</figure>'
+    ) % (ar, rel(asset_dir / "before.jpg"), rel(asset_dir / "after.jpg"),
+         fig_caption(title, desc))
+
+
+def alive_card(asset_dir, has_video, title, desc):
+    if has_video:
+        media = ('<video controls preload="metadata" poster="%s">'
+                 '<source src="%s" type="video/mp4"></video>') % (
+            rel(asset_dir / "photo.jpg"), rel(asset_dir / "video.mp4"))
+    else:  # видео нет - показываем фото, пусть будет запасной вариант
+        media = ('<img src="%s" alt="" data-full="%s">'
+                 % (rel(asset_dir / "photo.jpg"), rel(asset_dir / "photo.jpg")))
+    return ('<figure class="card alive">%s%s</figure>') % (media, fig_caption(title, desc))
+
+
+def neuro_group(asset_dir, w):
+    head = ""
+    if w.get("before"):
+        head = (
+            '<div class="neuro-head"><div class="ncard-before">'
+            '<div class="mini-cap">Исходник</div>'
+            '<img src="%s" alt="" data-full="%s"></div></div>'
+        ) % (rel(asset_dir / "before.jpg"), rel(asset_dir / "before.jpg"))
+    items = []
+    for j, (t, dsc) in enumerate(w["caps"], 1):
+        items.append(
+            ('<figure class="nitem">'
+             '<img src="%s" alt="" data-full="%s">%s</figure>')
+            % (rel(asset_dir / ("v%d.jpg" % j)), rel(asset_dir / ("full%d.jpg" % j)),
+               fig_caption(t, dsc)))
+    return '<div class="work"><h3 class="work-title">%s</h3>%s<div class="ngrid">%s</div></div>' % (
+        esc(w["title"]), head, "".join(items))
+
+
+# ------------------------- СТИЛИ И СКРИПТ -------------------------
+
+# CSS - плоская строка со ЗАГЛАВНЫМИ токенами @@XXX@@. Значения подставляются
+# через .replace() ДО записи в файл. Скобки в CSS остаются одинарными.
 CSS = """
-:root{--bg:#faf7f2;--card:#fff;--ink:#2f2a24;--muted:#8a8177;--line:#e8e1d6;
-      --accent:#9a7b4f;--head:__HEADFONT__}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-     font:16px/1.6 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-a{color:var(--accent)}
-h1,h2{font-family:var(--head);font-weight:700;line-height:1.22}
-nav{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.94);
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 30px;padding:14px 16px}
-nav a{text-decoration:none;color:var(--ink);font-size:__NAVFONT__px;font-weight:600;white-space:nowrap}
-nav a:hover{color:var(--accent)}
-.hero{max-width:960px;margin:0 auto;padding:62px 20px 40px;text-align:center}
-.hero h1{font-size:clamp(34px,5.5vw,58px);margin:0 0 14px}
-.hero p{color:var(--muted);font-size:clamp(17px,2.2vw,21px);margin:0 auto;max-width:660px}
-main{max-width:1720px;margin:0 auto;padding:8px 16px 20px}
-.section{background:var(--card);border:1px solid var(--line);border-radius:18px;
-         padding:34px 30px 26px;margin:0 0 36px;box-shadow:0 1px 4px rgba(60,50,30,.05)}
-.section>h2{margin:0 0 6px;font-size:clamp(26px,3.4vw,38px)}
-.lead{color:var(--muted);margin:0 0 4px}
-.work h3{margin:14px 0 2px;font-size:19px}
-.cap{color:var(--muted);margin:0 0 6px;font-size:15px;white-space:pre-line}
-/* ---------- restore ---------- */
-.works2{margin-top:16px}
-.works2>.work{width:100%;max-width:__SLIDERW__px;margin:0 auto;padding-top:26px}
-.works2>.work:first-child{padding-top:0}
-.cmp{position:relative;width:100%;overflow:hidden;border-radius:12px;cursor:ew-resize;
-     touch-action:none;user-select:none;-webkit-user-select:none;background:#ddd;
-     box-shadow:0 2px 10px rgba(0,0,0,.09)}
-.cmp .top{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cmp .bw{position:absolute;top:0;left:0;bottom:0;overflow:hidden}
-.cmp .bw img{height:100%;width:auto;max-width:none;display:block}
-.cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:#fff;left:50%;
-          box-shadow:0 0 6px rgba(0,0,0,.4);pointer-events:none}
-.cmp .knob{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;
-           border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
-.cmp .lbl{position:absolute;top:10px;background:rgba(20,16,10,.5);color:#fff;font-size:12px;
-          padding:3px 10px;border-radius:999px;pointer-events:none;letter-spacing:.4px}
-.cmp .lbl.l{left:10px}.cmp .lbl.r{right:10px}
-/* ---------- общие блоки работ ---------- */
-.works1>.work{padding-top:26px}
-.works1>.work:first-child{padding-top:0}
-/* ---------- alive ---------- */
-.alive-pic{margin:12px 0 10px;max-width:__ALIVEW__px}
-.alive-pic img{width:100%;border-radius:10px;display:block;cursor:zoom-in;
-               box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.vids{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 4px}
-.vids figure{margin:0;flex:1 1 260px;max-width:__ALIVEW__px}
-.vids video{width:100%;border-radius:10px;display:block;background:#000}
-.vids figcaption{margin-top:6px;color:var(--muted);font-size:14px}
-/* ---------- neuro ---------- */
-.src-row{margin:14px 0 4px}
-.src{width:__BEFOREW__px;max-width:100%;margin:0}
-.src img{width:100%;border-radius:10px;display:block;cursor:zoom-in;
-         box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.src figcaption{margin-top:6px;color:var(--muted);font-size:14px}
-.neuro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
-            gap:20px;margin-top:14px}
-.neuro-grid figure{margin:0;width:100%;max-width:__NEUROW__px}
-.neuro-grid img{width:100%;border-radius:10px;display:block;cursor:zoom-in;
-                box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.neuro-grid figcaption{margin-top:8px;font-weight:600;font-size:15px}
-.neuro-grid .cap{margin-top:2px}
-/* ---------- контакты ---------- */
-.contacts-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
-.btn{display:inline-block;padding:12px 24px;border-radius:999px;background:var(--ink);
-     color:#fff;text-decoration:none;font-weight:600}
-.btn:hover{background:var(--accent)}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-.btn.alt:hover{background:var(--ink);color:#fff}
-/* ---------- lightbox ---------- */
-#lb{position:fixed;inset:0;background:rgba(15,12,8,.9);display:none;align-items:center;
-    justify-content:center;z-index:50;cursor:zoom-out}
-#lb img{max-width:94vw;max-height:94vh;border-radius:6px}
-footer{color:var(--muted);text-align:center;padding:26px;font-size:14px}
-@media(min-width:861px){
-  .works2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
-  .works2>.work:nth-child(n+3){border-top:1px solid var(--line)}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#faf6ef; color:#2b2118; font:16px/1.55 -apple-system,'Segoe UI',Roboto,Arial,sans-serif; }
+.wrap { max-width:@@PAGE_MAX@@px; margin:0 auto; padding:0 16px; }
+@@FONTFACE@@
+h1,h2 { font-family:@@TITLE_FONT@@; }
+header.hero { padding:48px 0 28px; text-align:center; }
+header.hero h1 { font-size:clamp(34px,5vw,56px); letter-spacing:1px; }
+header.hero p { color:#6b5d4e; margin-top:10px; font-size:18px; }
+nav { position:sticky; top:0; z-index:20; background:rgba(250,246,239,.94); backdrop-filter:blur(6px); border-bottom:1px solid #e8e0d2; }
+nav ul { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 30px; padding:12px 0; }
+nav a { color:#4a3b2a; text-decoration:none; font-size:@@NAV@@px; font-weight:600; }
+nav a:hover { color:#8a5a2b; }
+nav li { display:flex; align-items:center; gap:30px; }
+nav li + li::before { content:'\\25CF'; color:#c9b795; font-size:11px; line-height:1; }
+section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:30px 0; }
+section.block h2 { font-size:clamp(26px,3.2vw,38px); margin-bottom:6px; }
+section.block > p.lead { color:#6b5d4e; margin-bottom:24px; }
+.work { padding:4px 0; }
+.work + .work { border-top:1px solid #e8dfcf; margin-top:26px; padding-top:26px; }
+.work-title { font-size:22px; margin-bottom:14px; }
+hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
+.works { display:grid; gap:24px 32px; grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr)); align-items:start; }
+.card { width:100%; max-width:@@SLIDER@@px; margin-inline:auto; }
+.card.alive { max-width:@@SLIDER@@px; }
+.card figcaption { margin-top:10px; }
+.card .cap { font-weight:700; font-size:18px; }
+.card .sub { color:#6b5d4e; font-size:14px; margin-top:2px; white-space:pre-line; }
+.slider { position:relative; width:100%; overflow:hidden; border-radius:10px; cursor:ew-resize; user-select:none; -webkit-user-select:none; touch-action:pan-y; --pos:50%; }
+.slider img { display:block; width:100%; height:100%; object-fit:cover; -webkit-user-drag:none; pointer-events:none; }
+.s-after { position:absolute; inset:0; clip-path:inset(0 0 0 var(--pos)); }
+.s-handle { position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); }
+.s-handle::after { content:'\\2194'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35); color:#8a7350; font-size:16px; line-height:34px; text-align:center; }
+.s-lbl { position:absolute; top:10px; padding:3px 10px; border-radius:12px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
+.s-lbl.before { left:10px; } .s-lbl.after { right:10px; }
+.card.alive video, .card.alive img { display:block; width:100%; border-radius:10px; background:#000; }
+.neuro-head { display:flex; gap:20px; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; }
+.ncard-before { max-width:@@BEFORE@@px; }
+.ncard-before img { display:block; width:100%; border-radius:8px; cursor:zoom-in; }
+.mini-cap { font-size:13px; color:#6b5d4e; margin-bottom:6px; }
+.ngrid { display:grid; gap:18px 22px; grid-template-columns:repeat(auto-fill,minmax(min(100%,@@NEURO@@px),@@NEURO@@px)); }
+.nitem { margin:0; }
+.nitem img { display:block; width:100%; border-radius:10px; cursor:zoom-in; }
+.nitem figcaption { margin-top:8px; }
+.nitem .cap { font-weight:600; font-size:15px; }
+.nitem .sub { color:#6b5d4e; font-size:13px; margin-top:2px; white-space:pre-line; }
+section.contacts { background:#2b2118; color:#f5efe4; border-color:#2b2118; }
+section.contacts h2 { color:#f5efe4; }
+section.contacts p { color:#cfc4b2; margin-bottom:18px; }
+.c-row { display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#8a5a2b; color:#fff; text-decoration:none; font-weight:600; }
+.btn:hover { background:#a06a34; }
+.logo { height:150px; width:auto; }
+#lightbox { position:fixed; inset:0; background:rgba(15,10,5,.9); display:none; align-items:center; justify-content:center; z-index:50; cursor:zoom-out; }
+#lightbox.open { display:flex; }
+#lightbox img { max-width:94vw; max-height:94vh; border-radius:6px; }
+footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; }
+@media (max-width:640px) {
+  header.hero { padding:34px 0 20px; }
+  section.block { padding:22px 16px; }
+  .logo { height:100px; }
 }
-@media(max-width:860px){
-  .works2{display:block}
-  .works2>.work:nth-child(n+2){border-top:1px solid var(--line)}
-}
-.works1>.work+.work{border-top:1px solid var(--line)}
-@media(max-width:640px){.section{padding:24px 16px 18px;border-radius:14px}}
 """
 
 JS = """
-document.querySelectorAll('.cmp').forEach(function(c){
-  var bw=c.querySelector('.bw'),bar=c.querySelector('.bar'),knob=c.querySelector('.knob');
-  function set(x){var r=c.getBoundingClientRect();
-    x=Math.max(0,Math.min(x,r.width));
-    bw.style.width=x+'px';bar.style.left=x+'px';if(knob)knob.style.left=x+'px';}
-  function move(e){var r=c.getBoundingClientRect();set(e.clientX-r.left);}
-  c.addEventListener('pointerdown',function(e){
-    c.setPointerCapture(e.pointerId);move(e);
-    c.addEventListener('pointermove',move);
-    c.addEventListener('pointerup',function(){c.removeEventListener('pointermove',move);},{once:true});
+document.querySelectorAll('[data-slider]').forEach(function (sl) {
+  function move(e) {
+    var r = sl.getBoundingClientRect();
+    var p = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+    sl.style.setProperty('--pos', p + '%');
+    e.preventDefault();
+  }
+  sl.addEventListener('pointerdown', function (e) { sl.setPointerCapture(e.pointerId); move(e); });
+  sl.addEventListener('pointermove', function (e) { if (e.buttons) move(e); });
+});
+var lb = document.getElementById('lightbox');
+document.querySelectorAll('img[data-full]').forEach(function (img) {
+  img.addEventListener('click', function () {
+    lb.querySelector('img').src = img.getAttribute('data-full');
+    lb.classList.add('open');
   });
 });
-var lb=document.getElementById('lb'),lbi=document.getElementById('lbi');
-document.querySelectorAll('[data-full]').forEach(function(el){
-  el.addEventListener('click',function(){lb.style.display='flex';lbi.src=el.getAttribute('data-full');});
-});
-lb.addEventListener('click',function(){lb.style.display='none';lbi.src='';});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.style.display='none';});
+lb.addEventListener('click', function () { lb.classList.remove('open'); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
 """
 
+# ------------------------- СБОРКА HTML -------------------------
 
-def esc(s):
-    return html.escape(s or "")
+def build_html(works):
+    body = []
+    nav_items = [
+        ("Реставрация и колоризация", "restore"),
+        ("Оживление фотографий", "alive"),
+        ("Нейрофото", "neuro"),
+        ("Контакты", "contacts"),
+    ]
+    nav = "".join('<li><a href="#%s">%s</a></li>' % (aid, esc(t)) for t, aid in nav_items)
 
+    body.append('<div class="wrap">')
+    body.append('<header class="hero"><h1>%s</h1><p>%s</p></header>'
+                % (esc(SITE_TITLE), esc(SUBTITLE)))
+    body.append('<nav><ul>%s</ul></nav>' % nav)
 
-def cmp_block(w):
-    a, b = w["ar"]
-    src_a = f"assets/{w['dir'].name}/after.jpg"
-    src_b = f"assets/{w['dir'].name}/before.jpg" if w["before"] else src_a
-    return (f'<div class="cmp" style="aspect-ratio:{a}/{b}">'
-            f'<img class="top" src="{src_a}" alt="">'
-            f'<div class="bw"><img src="{src_b}" alt=""></div>'
-            f'<div class="bar"></div><div class="knob"></div>'
-            f'<span class="lbl l">Было</span><span class="lbl r">Стало</span></div>')
+    for kind in ("restore", "alive", "neuro"):
+        items = works[kind]
+        body.append('<section id="%s" class="block">' % kind)
+        body.append('<h2>%s</h2>' % esc(SECTION_TITLES[kind]))
+        body.append('<p class="lead">%s</p>' % esc(SECTION_LEADS[kind]))
 
+        if kind == "restore":
+            body.append('<div class="works">')
+            for i, w in enumerate(items, 1):
+                if w.get("before") and w.get("after"):
+                    body.append(slider_card(ASSETS / kind / ("%02d" % i),
+                                            w["ar"], w["title"], w["desc"]))
+            body.append('</div>')
 
-def fig(img, full, caption, desc="", cls=""):
-    c = f'<figcaption>{esc(caption)}'
-    if desc:
-        c += f'<div class="cap">{esc(desc)}</div>'
-    c += "</figcaption>"
-    return (f'<figure class="{cls}"><img src="{img}" data-full="{full}" alt="" loading="lazy">{c}</figure>')
+        elif kind == "alive":
+            body.append('<div class="works">')
+            for i, w in enumerate(items, 1):
+                if w.get("after"):
+                    body.append(alive_card(ASSETS / kind / ("%02d" % i),
+                                           bool(w.get("video")), w["title"], w["desc"]))
+            body.append('</div>')
 
-
-def work_html(w, idx):
-    name = w["dir"].name
-    t, d = w["title"], w["desc"]
-    head = f"<h3>{esc(t)}</h3>" + (f'<p class="cap">{esc(d)}</p>' if d else "")
-    if w["kind"] == "restore":
-        return f'<div class="work">{cmp_block(w)}{head}</div>'
-    if w["kind"] == "alive":
-        parts = []
-        if w["afters"]:
-            parts.append(f'<figure class="alive-pic"><img src="assets/{name}/after.jpg" '
-                         f'data-full="assets/{name}/full/after.jpg" alt="" loading="lazy"></figure>')
-        if w["videos"]:
-            vs = []
-            for i, v in enumerate(w["videos"], 1):
-                vs.append(f'<figure><video controls preload="metadata" playsinline '
-                          f'src="assets/{name}/video{i}{v.suffix.lower()}"></video>'
-                          f'<figcaption>Вариант {i}</figcaption></figure>')
-            parts.append(f'<div class="vids">{"".join(vs)}</div>')
-        return f'<div class="work">{"".join(parts)}{head}</div>'
-    # neuro
-    parts = [head]
-    if w["before"]:
-        parts.append(f'<div class="src-row"><figure class="src">'
-                     f'<img src="assets/{name}/before.jpg" '
-                     f'data-full="assets/{name}/full/before.jpg" alt="" loading="lazy">'
-                     f'<figcaption>Исходник</figcaption></figure></div>')
-    items = []
-    for i, f in enumerate(w["afters"], 1):
-        key = f"after-{i:02d}"
-        cap = w["caps"].get(f.name)
-        if cap:
-            capt, cdesc = cap
-        elif len(w["afters"]) > 1:
-            capt, cdesc = f"Вариант {i}", ""
         else:
-            capt, cdesc = "", ""
-        items.append(fig(f"assets/{name}/{key}.jpg", f"assets/{name}/full/{key}.jpg", capt, cdesc))
-    parts.append(f'<div class="neuro-grid">{"".join(items)}</div>')
-    return f'<div class="work">{"".join(parts)}</div>'
+            chunks = []
+            for i, w in enumerate(items, 1):
+                if w.get("variants"):
+                    chunks.append(neuro_group(ASSETS / kind / ("%02d" % i), w))
+            body.append('<hr class="sep">'.join(chunks))
+
+        body.append('</section>')
+
+    logo_html = ('<img class="logo" src="assets/logo.png" alt="">'
+                 if (IMG_DIR / "logo.png").exists() else "")
+    body.append(
+        ('<section id="contacts" class="block contacts">'
+         '<div class="c-row"><div>'
+         '<h2>Как заказать</h2>'
+         '<p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. '
+         'Оплата после утверждения результата, по QR-коду СБП.</p>'
+         '<div class="btns">'
+         '<a class="btn" href="%s">Telegram</a>'
+         '<a class="btn" href="%s">MAX</a>'
+         '<a class="btn" href="mailto:%s">E-mail</a>'
+         '</div></div>%s</div></section>')
+        % (TG_URL, MAX_URL, EMAIL, logo_html))
+
+    body.append('<footer>%s</footer>' % esc(SITE_TITLE))
+    body.append('<div id="lightbox"><img src="" alt=""></div>')
+    body.append('</div>')
+    return "\n".join(body)
 
 
-def build_html(works, font_rel):
-    counts = {}
-    for w in works:
-        counts[w["kind"]] = counts.get(w["kind"], 0) + 1
-
-    nav = "".join(
-        f'<a href="#{sid}">{esc(NAV_LABELS[sid])}</a>'
-        for sid in ("restore", "alive", "neuro", "contacts")
-        if sid != "contacts" and counts.get(sid) or sid == "contacts"
-    )
-
-    body_sections = []
-    for sid, stitle, lead in SECTIONS:
-        items = [w for w in works if w["kind"] == sid]
-        if not items:
-            continue
-        cards = "".join(work_html(w, i) for i, w in enumerate(items))
-        cls = "works2" if sid == "restore" else "works1"
-        body_sections.append(
-            f'<section id="{sid}" class="section"><h2>{esc(stitle)}</h2>'
-            f'<p class="lead">{esc(lead)}</p><div class="{cls}">{cards}</div></section>')
-
-    buttons = []
-    if TELEGRAM:
-        buttons.append(f'<a class="btn" href="{esc(TELEGRAM)}">Написать в Telegram</a>')
-    if MAX_URL:
-        buttons.append(f'<a class="btn" href="{esc(MAX_URL)}">Написать в MAX</a>')
-    if EMAIL:
-        buttons.append(f'<a class="btn alt" href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>')
-    contacts = (f'<section id="contacts" class="section"><h2>Контакты</h2>'
-                f'<p class="lead">Пришлите фото — оценю бесплатно и без обязательств.</p>'
-                f'<div class="contacts-row">{"".join(buttons)}</div></section>'
-                if buttons else "")
-
-    if font_rel:
-        fmt = {".ttf": "truetype", ".otf": "opentype",
-               ".woff": "woff", ".woff2": "woff2"}[Path(font_rel).suffix.lower()]
-        fontface = (f"@font-face{{font-family:'HeadFont';"
-                    f"src:url('{font_rel}') format('{fmt}');font-display:swap;}}")
-        headfont = "'HeadFont','Playfair Display',Georgia,'Times New Roman',serif"
+def assemble():
+    css = CSS
+    js = JS
+    if FONT_FILE and (ROOT / FONT_FILE).exists():
+        fname = Path(FONT_FILE).name
+        fmt = "woff2" if fname.lower().endswith("woff2") else "truetype"
+        css = css.replace("@@FONTFACE@@",
+                          "@font-face { font-family:'TitleFont'; "
+                          "src:url('assets/fonts/%s') format('%s'); font-display:swap; }" % (fname, fmt))
+        css = css.replace("@@TITLE_FONT@@", "'TitleFont', Georgia, serif")
     else:
-        fontface = ""
-        headfont = "Georgia,'Times New Roman',serif"
+        css = css.replace("@@FONTFACE@@", "")
+        css = css.replace("@@TITLE_FONT@@", "Georgia, 'Times New Roman', serif")
 
-    css = (CSS.replace("__HEADFONT__", headfont)
-              .replace("__FONTFACE__", fontface)
-              .replace("__NAVFONT__", str(NAV_FONT_SIZE))
-              .replace("__SLIDERW__", str(SLIDER_WIDTH))
-              .replace("__ALIVEW__", str(ALIVE_PREVIEW))
-              .replace("__NEUROW__", str(NEURO_PREVIEW))
-              .replace("__BEFOREW__", str(BEFORE_PREVIEW)))
-    if fontface:
-        css = fontface + css
+    css = css.replace("@@PAGE_MAX@@", str(PAGE_MAX_WIDTH))
+    css = css.replace("@@NAV@@", str(NAV_FONT_SIZE))
+    css = css.replace("@@SLIDER@@", str(SLIDER_WIDTH))
+    css = css.replace("@@ALIVEx2@@", str(ALIVE_PREVIEW * 2 + 28))
+    css = css.replace("@@ALIVE@@", str(ALIVE_PREVIEW))
+    css = css.replace("@@NEURO@@", str(NEURO_PREVIEW))
+    css = css.replace("@@BEFORE@@", str(BEFORE_PREVIEW))
 
-    page = f"""<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(SITE_TITLE)}</title>
-<meta name="description" content="{esc(SUBTITLE)}">
-<style>{css}</style>
-</head>
-<body>
-<nav><div class="links">{nav}</div></nav>
-<header class="hero"><h1>{esc(SITE_TITLE)}</h1><p>{esc(SUBTITLE)}</p></header>
-<main>
-{chr(10).join(body_sections)}
-{contacts}
-</main>
-<footer>© {SITE_TITLE}</footer>
-<div id="lb"><img id="lbi" alt=""></div>
-<script>{JS}</script>
-</body>
-</html>"""
-    OUT.write_text(page, encoding="utf-8")
-    return page
+    html = ('<!DOCTYPE html>\n<html lang="ru">\n<head>\n'
+            '<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<title>%s</title>\n<style>%s</style>\n</head>\n<body>\n%s\n<script>%s</script>\n'
+            '</body>\n</html>\n') % (esc(SITE_TITLE), css, build_html(works), js)
 
-
-def main():
-    works = scan()
-    if not works:
-        sys.exit("В images/ не найдено ни одной работы.")
-    print(f"Найдено работ: {len(works)}")
-    for w in works:
-        print(f"  [{w['kind']}] {w['dir'].name}: before={'+' if w['before'] else '-'} "
-              f"after={len(w['afters'])} video={len(w['videos'])}")
-    font_rel = prepare_assets(works)
-    process_images(works)
-    build_html(works, font_rel)
-    print(f"\nГотово: {OUT} и {ASSETS}/")
-    print("Проверьте index.html локально, затем: git add -A && git commit -m update && git push")
+    left = re.findall(r"@@[A-Z_x2]+@@", css)
+    for tok in left:
+        print("  ! не подставлен токен:", tok)
+    (ROOT / "index.html").write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    works = scan()
+    for kind in ("restore", "alive", "neuro"):
+        print("%s: %d работ" % (kind, len(works[kind])))
+    process_assets(works)
+    assemble()
+    print("Готово: index.html собран. Откройте его локально для проверки, затем:")
+    print("  git add -A && git commit -m update && git push")
