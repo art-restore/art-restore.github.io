@@ -300,8 +300,8 @@ nav a:hover { color:#8a5a2b; }
 nav li { display:flex; align-items:center; gap:30px; }
 nav li + li::before { content:'\\25CF'; color:#c9b795; font-size:11px; line-height:1; }
 section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:30px 0; }
-section.block h2 { font-size:clamp(26px,3.2vw,38px); margin-bottom:6px; }
-section.block > p.lead { color:#6b5d4e; margin-bottom:24px; }
+section.block h2 { font-size:clamp(26px,3.2vw,42px); margin-bottom:6px; text-align:center;}
+section.block > p.lead { font-size:clamp(14px,2.2vw,22px); color:#6b5d4e; margin-bottom:24px; text-align:center;}
 .work { padding:4px 0; }
 .work + .work { border-top:1px solid #e8dfcf; margin-top:26px; padding-top:26px; }
 .work-title { font-size:22px; margin-bottom:14px; }
@@ -418,6 +418,7 @@ def build_html(works):
         body.append('<section id="%s" class="block">' % kind)
         body.append('<h2>%s</h2>' % esc(SECTION_TITLES[kind]))
         body.append('<p class="lead">%s</p>' % esc(SECTION_LEADS[kind]))
+        body.append('<hr class="sep">')
 
         if kind == "restore":
             body.append('<div class="works">')
