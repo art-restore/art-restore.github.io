@@ -22,7 +22,7 @@ EMAIL    = "sergart-ai@yandex.ru"          # e-mail
 
 FONT_FILE = "fonts/PlayfairDisplay-Bold.ttf"            # например "fonts/PlayfairDisplay.ttf"
 
-NAV_FONT_SIZE  = 25     # размер шрифта верхнего меню
+NAV_FONT_SIZE  = 20     # размер шрифта верхнего меню
 SLIDER_WIDTH   = 800    # макс. ширина слайдера в разделе "Реставрация"
 ALIVE_PREVIEW  = 500    # ширина превью фото/видео в разделе "Оживление"
 NEURO_PREVIEW  = 500    # ширина превью вариантов в разделе "Нейрофото"
