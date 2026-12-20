@@ -14,7 +14,7 @@ Image.MAX_IMAGE_PIXELS = 200_000_000
 
 SITE_TITLE  = "Бережно восстановим ваши фотографии"
 SUBTITLE    = "Реставрация, колоризация и оживление старых фотографий"
-FOOTER_TITLE  = "ART Restore &#169; 2026"
+FOOTER_TITLE = "ART Restore &#169; 2026"
 
 TG_URL   = "https://t.me/artemov2021"          # ссылка на Telegram
 MAX_URL  = "https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo"       # ссылка на профиль MAX
@@ -32,7 +32,7 @@ NEURO_SUB_SIZE = 16     # размер описания варианта в ра
 PAGE_MAX_WIDTH = 1680   # макс. ширина контента страницы
 
 SECTION_LEADS = {
-    "restore": "Убираю царапины, пятна и заломы, возвращаю естественные цвета. Тяните ползунок, чтобы сравнить.",
+    "restore": "Убираем царапины, пятна и заломы, возвращаем естественные цвета. Тяните ползунок, чтобы сравнить.",
     "alive":   "Фотография начинает двигаться и дышать. Нажмите на видео, чтобы посмотреть.",
     "neuro":   "Портреты в образах: тот же человек - другая эпоха и стилистика.",
 }
@@ -42,6 +42,14 @@ SECTION_TITLES = {
     "alive":   "Оживление фотографий",
     "neuro":   "Нейрофото",
 }
+
+# Пункты прейскуранта: (услуга, цена)
+PRICES = [
+    ("Реставрация и колоризация", "от 80 руб"),
+    ("Нейрофото", "от 100 руб"),
+    ("Оживление 5-10 сек", "от 350-700 руб"),
+    ("Видео-история из нескольких фото ( +титры,музыка)", "от 450 руб/фото"),
+]
 
 # ===================================================================
 
@@ -209,8 +217,8 @@ def process_assets(works):
     logo = IMG_DIR / "logo.png"
     if logo.exists():
         img = Image.open(logo).convert("RGBA")
-        if img.height > 150:
-            img = img.resize((round(img.width * 150 / img.height), 150), Image.LANCZOS)
+        if img.height > 120:
+            img = img.resize((round(img.width * 100 / img.height), 100), Image.LANCZOS)
         ASSETS.mkdir(exist_ok=True)
         img.save(ASSETS / "logo.png", "PNG")
 
@@ -249,7 +257,6 @@ def slider_card(asset_dir, ar, title, desc):
     ) % (ar, rel(asset_dir / "before.jpg"), rel(asset_dir / "after.jpg"),
          fig_caption(title, desc))
 
-
 def alive_card(asset_dir, has_video, title, desc):
     if has_video:
         media = ('<video controls preload="metadata" poster="%s">'
@@ -259,6 +266,7 @@ def alive_card(asset_dir, has_video, title, desc):
         media = ('<img src="%s" alt="" data-full="%s">'
                  % (rel(asset_dir / "photo.jpg"), rel(asset_dir / "photo.jpg")))
     return ('<figure class="card alive">%s%s</figure>') % (media, fig_caption(title, desc))
+
 
 
 def neuro_group(asset_dir, w):
@@ -294,14 +302,14 @@ header.hero { padding:48px 0 28px; text-align:center; }
 header.hero h1 { font-size:clamp(34px,5vw,56px); letter-spacing:1px; }
 header.hero p { color:#6b5d4e; margin-top:10px; font-size:18px; }
 nav { position:sticky; top:0; z-index:20; background:rgba(250,246,239,.94); backdrop-filter:blur(6px); border-bottom:1px solid #e8e0d2; }
-nav ul { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 30px; padding:12px 0; }
+nav ul { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 15px; padding:12px 0; }
 nav a { color:#4a3b2a; text-decoration:none; font-size:@@NAV@@px; font-weight:600; }
 nav a:hover { color:#8a5a2b; }
-nav li { display:flex; align-items:center; gap:30px; }
+nav li { display:flex; align-items:center; gap:15px; }
 nav li + li::before { content:'\\25CF'; color:#c9b795; font-size:11px; line-height:1; }
 section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:30px 0; }
-section.block h2 { font-size:clamp(26px,3.2vw,42px); margin-bottom:6px; text-align:center;}
-section.block > p.lead { font-size:clamp(14px,2.2vw,22px); color:#6b5d4e; margin-bottom:24px; text-align:center;}
+section.block h2 { font-size:clamp(26px,3.2vw,38px); margin-bottom:6px; }
+section.block > p.lead { color:#6b5d4e; font-size:clamp(12px,2.4vw,20px); margin-bottom:24px; }
 .work { padding:4px 0; }
 .work + .work { border-top:1px solid #e8dfcf; margin-top:26px; padding-top:26px; }
 .work-title { font-size:22px; margin-bottom:14px; }
@@ -309,6 +317,7 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .works { display:grid; gap:24px 32px; grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr)); align-items:start; }
 .card { width:100%; max-width:@@SLIDER@@px; margin-inline:auto; }
 .card.alive { max-width:@@SLIDER@@px; }
+.card.alive video, .card.alive img { display:block; width:100%; border-radius:10px; background:#000; }
 .card figcaption { margin-top:10px; }
 .card .cap { font-weight:700; font-size:18px; }
 .card .sub { color:#6b5d4e; font-size:14px; margin-top:2px; white-space:pre-line; }
@@ -316,10 +325,9 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .slider img { display:block; width:100%; height:100%; object-fit:cover; -webkit-user-drag:none; pointer-events:none; }
 .s-after { position:absolute; inset:0; clip-path:inset(0 0 0 var(--pos)); }
 .s-handle { position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); }
-.s-handle::after { content:'\\2194'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35); color:#8a7350; font-size:16px; line-height:34px; text-align:center; }
+.s-handle::after { content:'\\2194'; color:#7a6a50; font-size:16px; display:flex; align-items:center; justify-content:center; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35); }
 .s-lbl { position:absolute; top:10px; padding:3px 10px; border-radius:12px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
 .s-lbl.before { left:10px; } .s-lbl.after { right:10px; }
-.card.alive video, .card.alive img { display:block; width:100%; border-radius:10px; background:#000; }
 .neuro-head { display:flex; gap:20px; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; }
 .ncard-before { max-width:@@BEFORE@@px; }
 .ncard-before img { display:block; width:100%; border-radius:8px; cursor:zoom-in; }
@@ -328,8 +336,14 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .nitem { margin:0; }
 .nitem img { display:block; width:100%; border-radius:10px; cursor:zoom-in; }
 .nitem figcaption { margin-top:8px; }
-.nitem .cap { font-weight:600; font-size:@@NCAP@@px; }
-.nitem .sub { color:#6b5d4e; font-size:@@NSUB@@px; margin-top:2px; white-space:pre-line; }
+.nitem .cap { font-weight:600; font-size:@@NEURO_CAP@@px; }
+.nitem .sub { color:#6b5d4e; font-size:@@NEURO_SUB@@px; margin-top:2px; white-space:pre-line; }
+.prices { list-style:none; margin:0 auto; max-width:640px; }
+.prices li { display:flex; justify-content:space-between; gap:16px; padding:10px 4px; border-bottom:1px solid #ece5da; font-size:17px; }
+.prices li:last-child { border-bottom:0; }
+.prices .price { font-weight:700; color:#8a5a2b; white-space:nowrap; }
+.copy-mail { color:#cfc4b2; margin-top:14px; }
+.mail { border-bottom:1px dashed #a98a5b; cursor:pointer; }
 section.contacts { background:#2b2118; color:#f5efe4; border-color:#2b2118; }
 section.contacts h2 { color:#f5efe4; }
 section.contacts p { color:#cfc4b2; margin-bottom:18px; }
@@ -337,12 +351,7 @@ section.contacts p { color:#cfc4b2; margin-bottom:18px; }
 .btns { display:flex; gap:12px; flex-wrap:wrap; }
 .btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#8a5a2b; color:#fff; text-decoration:none; font-weight:600; }
 .btn:hover { background:#a06a34; }
-.email-line { margin-top:14px; font-size:15px; color:#cfc4b2; }
-.email { color:#f5efe4; cursor:pointer; border-bottom:1px dashed #b08d57; user-select:all; }
-.email:hover { color:#ffd9a0; }
-.email.copied { color:#b8e0a0; border-bottom-color:#b8e0a0; }
-.hint { margin-left:8px; font-size:12px; color:#8a7a66; }
-.logo { height:150px; width:auto; }
+.logo { height:100px; width:auto; }
 #lightbox { position:fixed; inset:0; background:rgba(15,10,5,.9); display:none; align-items:center; justify-content:center; z-index:50; cursor:zoom-out; }
 #lightbox.open { display:flex; }
 #lightbox img { max-width:94vw; max-height:94vh; border-radius:6px; }
@@ -374,24 +383,23 @@ document.querySelectorAll('img[data-full]').forEach(function (img) {
 });
 lb.addEventListener('click', function () { lb.classList.remove('open'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
-document.querySelectorAll('.email').forEach(function (el) {
-  el.addEventListener('click', function () {
-    var t = el.getAttribute('data-copy');
+document.querySelectorAll('.mail[data-copy]').forEach(function (m) {
+  m.addEventListener('click', function () {
+    var v = m.getAttribute('data-copy');
     function done() {
-      var old = el.textContent;
-      el.classList.add('copied');
-      el.textContent = 'скопировано!';
-      setTimeout(function () { el.textContent = old; el.classList.remove('copied'); }, 1600);
+      var t = m.textContent;
+      m.textContent = 'скопировано!';
+      setTimeout(function () { m.textContent = t; }, 1200);
     }
     function fallback() {
       var ta = document.createElement('textarea');
-      ta.value = t; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      document.body.removeChild(ta);
+      ta.value = v; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(done).catch(fallback);
-    } else { fallback(); }
+      navigator.clipboard.writeText(v).then(done, fallback);
+    } else fallback();
   });
 });
 """
@@ -404,6 +412,7 @@ def build_html(works):
         ("Реставрация и колоризация", "restore"),
         ("Оживление фотографий", "alive"),
         ("Нейрофото", "neuro"),
+        ("Цены", "prices"),
         ("Контакты", "contacts"),
     ]
     nav = "".join('<li><a href="#%s">%s</a></li>' % (aid, esc(t)) for t, aid in nav_items)
@@ -418,7 +427,6 @@ def build_html(works):
         body.append('<section id="%s" class="block">' % kind)
         body.append('<h2>%s</h2>' % esc(SECTION_TITLES[kind]))
         body.append('<p class="lead">%s</p>' % esc(SECTION_LEADS[kind]))
-        body.append('<hr class="sep">')
 
         if kind == "restore":
             body.append('<div class="works">')
@@ -445,24 +453,29 @@ def build_html(works):
 
         body.append('</section>')
 
+    price_items = "".join(
+        '<li><span>%s</span><span class="price">%s</span></li>' % (esc(n), esc(p))
+        for n, p in PRICES)
+    body.append('<section id="prices" class="block">'
+                '<h2>Ориентировочные цены</h2>'
+                '<ul class="prices">%s</ul></section>' % price_items)
+
     logo_html = ('<img class="logo" src="assets/logo.png" alt="">'
                  if (IMG_DIR / "logo.png").exists() else "")
     body.append(
         ('<section id="contacts" class="block contacts">'
          '<div class="c-row"><div>'
          '<h2>Как заказать</h2>'
-         '<p>Пришлите фотографию в мессенджер или по почте - отвечу с оценкой и сроком. '
+         '<p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. '
          'Оплата после утверждения результата, по QR-коду СБП.</p>'
          '<div class="btns">'
          '<a class="btn" href="%s">Telegram</a>'
          '<a class="btn" href="%s">MAX</a>'
          '<a class="btn" href="mailto:%s">E-mail</a>'
          '</div>'
-         '<div class="email-line">Почта: '
-         '<span class="email" data-copy="%s" title="Нажмите, чтобы скопировать адрес">%s</span>'
-         '<span class="hint">- нажмите на адрес, чтобы скопировать</span></div>'
+         '<p class="copy-mail">Почта: <span class="mail" data-copy="%s">%s</span> - нажмите на адрес, чтобы скопировать</p>'
          '</div>%s</div></section>')
-        % (TG_URL, MAX_URL, esc(EMAIL), esc(EMAIL), esc(EMAIL), logo_html))
+        % (TG_URL, MAX_URL, EMAIL, esc(EMAIL), esc(EMAIL), logo_html))
 
     body.append('<footer>%s</footer>' % FOOTER_TITLE)
     body.append('<div id="lightbox"><img src="" alt=""></div>')
@@ -491,8 +504,8 @@ def assemble():
     css = css.replace("@@ALIVE@@", str(ALIVE_PREVIEW))
     css = css.replace("@@NEURO@@", str(NEURO_PREVIEW))
     css = css.replace("@@BEFORE@@", str(BEFORE_PREVIEW))
-    css = css.replace("@@NCAP@@", str(NEURO_CAP_SIZE))
-    css = css.replace("@@NSUB@@", str(NEURO_SUB_SIZE))
+    css = css.replace("@@NEURO_CAP@@", str(NEURO_CAP_SIZE))
+    css = css.replace("@@NEURO_SUB@@", str(NEURO_SUB_SIZE))
 
     html = ('<!DOCTYPE html>\n<html lang="ru">\n<head>\n'
             '<meta charset="utf-8">\n'

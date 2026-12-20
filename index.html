@@ -14,14 +14,14 @@ header.hero { padding:48px 0 28px; text-align:center; }
 header.hero h1 { font-size:clamp(34px,5vw,56px); letter-spacing:1px; }
 header.hero p { color:#6b5d4e; margin-top:10px; font-size:18px; }
 nav { position:sticky; top:0; z-index:20; background:rgba(250,246,239,.94); backdrop-filter:blur(6px); border-bottom:1px solid #e8e0d2; }
-nav ul { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 30px; padding:12px 0; }
-nav a { color:#4a3b2a; text-decoration:none; font-size:18px; font-weight:600; }
+nav ul { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 15px; padding:12px 0; }
+nav a { color:#4a3b2a; text-decoration:none; font-size:20px; font-weight:600; }
 nav a:hover { color:#8a5a2b; }
-nav li { display:flex; align-items:center; gap:30px; }
+nav li { display:flex; align-items:center; gap:15px; }
 nav li + li::before { content:'\25CF'; color:#c9b795; font-size:11px; line-height:1; }
 section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:30px 0; }
-section.block h2 { font-size:clamp(26px,3.2vw,42px); margin-bottom:6px; text-align:center;}
-section.block > p.lead { font-size:clamp(14px,2.2vw,22px); color:#6b5d4e; margin-bottom:24px; text-align:center;}
+section.block h2 { font-size:clamp(26px,3.2vw,38px); margin-bottom:6px; }
+section.block > p.lead { color:#6b5d4e; font-size:clamp(12px,2.4vw,20px); margin-bottom:24px; }
 .work { padding:4px 0; }
 .work + .work { border-top:1px solid #e8dfcf; margin-top:26px; padding-top:26px; }
 .work-title { font-size:22px; margin-bottom:14px; }
@@ -29,6 +29,7 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .works { display:grid; gap:24px 32px; grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr)); align-items:start; }
 .card { width:100%; max-width:800px; margin-inline:auto; }
 .card.alive { max-width:800px; }
+.card.alive video, .card.alive img { display:block; width:100%; border-radius:10px; background:#000; }
 .card figcaption { margin-top:10px; }
 .card .cap { font-weight:700; font-size:18px; }
 .card .sub { color:#6b5d4e; font-size:14px; margin-top:2px; white-space:pre-line; }
@@ -36,10 +37,9 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .slider img { display:block; width:100%; height:100%; object-fit:cover; -webkit-user-drag:none; pointer-events:none; }
 .s-after { position:absolute; inset:0; clip-path:inset(0 0 0 var(--pos)); }
 .s-handle { position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); }
-.s-handle::after { content:'\2194'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35); color:#8a7350; font-size:16px; line-height:34px; text-align:center; }
+.s-handle::after { content:'\2194'; color:#7a6a50; font-size:16px; display:flex; align-items:center; justify-content:center; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35); }
 .s-lbl { position:absolute; top:10px; padding:3px 10px; border-radius:12px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
 .s-lbl.before { left:10px; } .s-lbl.after { right:10px; }
-.card.alive video, .card.alive img { display:block; width:100%; border-radius:10px; background:#000; }
 .neuro-head { display:flex; gap:20px; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; }
 .ncard-before { max-width:280px; }
 .ncard-before img { display:block; width:100%; border-radius:8px; cursor:zoom-in; }
@@ -50,6 +50,12 @@ hr.sep { border:0; border-top:1px solid #e8dfcf; margin:26px 0; }
 .nitem figcaption { margin-top:8px; }
 .nitem .cap { font-weight:600; font-size:20px; }
 .nitem .sub { color:#6b5d4e; font-size:16px; margin-top:2px; white-space:pre-line; }
+.prices { list-style:none; margin:0 auto; max-width:640px; }
+.prices li { display:flex; justify-content:space-between; gap:16px; padding:10px 4px; border-bottom:1px solid #ece5da; font-size:17px; }
+.prices li:last-child { border-bottom:0; }
+.prices .price { font-weight:700; color:#8a5a2b; white-space:nowrap; }
+.copy-mail { color:#cfc4b2; margin-top:14px; }
+.mail { border-bottom:1px dashed #a98a5b; cursor:pointer; }
 section.contacts { background:#2b2118; color:#f5efe4; border-color:#2b2118; }
 section.contacts h2 { color:#f5efe4; }
 section.contacts p { color:#cfc4b2; margin-bottom:18px; }
@@ -57,12 +63,7 @@ section.contacts p { color:#cfc4b2; margin-bottom:18px; }
 .btns { display:flex; gap:12px; flex-wrap:wrap; }
 .btn { display:inline-block; padding:12px 22px; border-radius:10px; background:#8a5a2b; color:#fff; text-decoration:none; font-weight:600; }
 .btn:hover { background:#a06a34; }
-.email-line { margin-top:14px; font-size:15px; color:#cfc4b2; }
-.email { color:#f5efe4; cursor:pointer; border-bottom:1px dashed #b08d57; user-select:all; }
-.email:hover { color:#ffd9a0; }
-.email.copied { color:#b8e0a0; border-bottom-color:#b8e0a0; }
-.hint { margin-left:8px; font-size:12px; color:#8a7a66; }
-.logo { height:150px; width:auto; }
+.logo { height:100px; width:auto; }
 #lightbox { position:fixed; inset:0; background:rgba(15,10,5,.9); display:none; align-items:center; justify-content:center; z-index:50; cursor:zoom-out; }
 #lightbox.open { display:flex; }
 #lightbox img { max-width:94vw; max-height:94vh; border-radius:6px; }
@@ -77,11 +78,10 @@ footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; 
 <body>
 <div class="wrap">
 <header class="hero"><h1>Бережно восстановим ваши фотографии</h1><p>Реставрация, колоризация и оживление старых фотографий</p></header>
-<nav><ul><li><a href="#restore">Реставрация и колоризация</a></li><li><a href="#alive">Оживление фотографий</a></li><li><a href="#neuro">Нейрофото</a></li><li><a href="#contacts">Контакты</a></li></ul></nav>
+<nav><ul><li><a href="#restore">Реставрация и колоризация</a></li><li><a href="#alive">Оживление фотографий</a></li><li><a href="#neuro">Нейрофото</a></li><li><a href="#prices">Цены</a></li><li><a href="#contacts">Контакты</a></li></ul></nav>
 <section id="restore" class="block">
 <h2>Реставрация и колоризация</h2>
-<p class="lead">Убираю царапины, пятна и заломы, возвращаю естественные цвета. Тяните ползунок, чтобы сравнить.</p>
-<hr class="sep">
+<p class="lead">Убираем царапины, пятна и заломы, возвращаем естественные цвета. Тяните ползунок, чтобы сравнить.</p>
 <div class="works">
 <figure class="card"><div class="slider" data-slider style="aspect-ratio:800/591;"><img class="s-before" src="assets\restore\01\before.jpg" alt="" draggable="false"><div class="s-after"><img src="assets\restore\01\after.jpg" alt="" draggable="false"></div><div class="s-handle"></div><span class="s-lbl before">Было</span><span class="s-lbl after">Стало</span></div><figcaption><div class="cap">В саду</div></figcaption></figure>
 <figure class="card"><div class="slider" data-slider style="aspect-ratio:800/602;"><img class="s-before" src="assets\restore\02\before.jpg" alt="" draggable="false"><div class="s-after"><img src="assets\restore\02\after.jpg" alt="" draggable="false"></div><div class="s-handle"></div><span class="s-lbl before">Было</span><span class="s-lbl after">Стало</span></div><figcaption><div class="cap">Новый Год 1972</div></figcaption></figure>
@@ -94,7 +94,6 @@ footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; 
 <section id="alive" class="block">
 <h2>Оживление фотографий</h2>
 <p class="lead">Фотография начинает двигаться и дышать. Нажмите на видео, чтобы посмотреть.</p>
-<hr class="sep">
 <div class="works">
 <figure class="card alive"><video controls preload="metadata" poster="assets\alive\01\photo.jpg"><source src="assets\alive\01\video.mp4" type="video/mp4"></video><figcaption><div class="cap">Новый Год 1972</div></figcaption></figure>
 <figure class="card alive"><video controls preload="metadata" poster="assets\alive\02\photo.jpg"><source src="assets\alive\02\video.mp4" type="video/mp4"></video><figcaption><div class="cap">Утро</div></figcaption></figure>
@@ -105,10 +104,10 @@ footer { text-align:center; color:#8a7a66; padding:26px 0 34px; font-size:14px; 
 <section id="neuro" class="block">
 <h2>Нейрофото</h2>
 <p class="lead">Портреты в образах: тот же человек - другая эпоха и стилистика.</p>
-<hr class="sep">
-<div class="work"><h3 class="work-title">Новый год !</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\01\before.jpg" alt="" data-full="assets\neuro\01\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\01\v1.jpg" alt="" data-full="assets\neuro\01\full1.jpg"><figcaption><div class="cap">Утром...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\01\v2.jpg" alt="" data-full="assets\neuro\01\full2.jpg"><figcaption><div class="cap">... и вечером</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Нейро-фото</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\02\before.jpg" alt="" data-full="assets\neuro\02\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\02\v1.jpg" alt="" data-full="assets\neuro\02\full1.jpg"><figcaption><div class="cap">Викинг</div><div class="sub">Мы в море родились - умрём на море...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v2.jpg" alt="" data-full="assets\neuro\02\full2.jpg"><figcaption><div class="cap">Картина</div><div class="sub">Дон Серхио</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v3.jpg" alt="" data-full="assets\neuro\02\full3.jpg"><figcaption><div class="cap">He's a pirate!</div><div class="sub">Смекаешь?</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v4.jpg" alt="" data-full="assets\neuro\02\full4.jpg"><figcaption><div class="cap">Фильм нуар</div><div class="sub">Опыт научил меня никогда не доверять полицейским. Только подумаешь, что один из них ничего, а он вдруг становится честным...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v5.jpg" alt="" data-full="assets\neuro\02\full5.jpg"><figcaption><div class="cap">Студия Ghibli</div><div class="sub">Перестань стараться. Гуляй подольше. Смотри на пейзажи. Дремли в полдень.</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v6.jpg" alt="" data-full="assets\neuro\02\full6.jpg"><figcaption><div class="cap">Lego</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Дети и зима</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\03\before.jpg" alt="" data-full="assets\neuro\03\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\03\v1.jpg" alt="" data-full="assets\neuro\03\full1.jpg"><figcaption><div class="cap">Новый год !</div></figcaption></figure></div></div>
+<div class="work"><h3 class="work-title">Новый год !</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\01\before.jpg" alt="" data-full="assets\neuro\01\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\01\v1.jpg" alt="" data-full="assets\neuro\01\full1.jpg"><figcaption><div class="cap">Утром...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\01\v2.jpg" alt="" data-full="assets\neuro\01\full2.jpg"><figcaption><div class="cap">... и вечером</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Дед Мороз и ...</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\02\before.jpg" alt="" data-full="assets\neuro\02\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\02\v1.jpg" alt="" data-full="assets\neuro\02\full1.jpg"><figcaption><div class="cap">Дед Мороз и эльфы</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\02\v2.jpg" alt="" data-full="assets\neuro\02\full2.jpg"><figcaption><div class="cap">Снег, снег кружится...</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Некто мрачный</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\03\before.jpg" alt="" data-full="assets\neuro\03\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\03\v1.jpg" alt="" data-full="assets\neuro\03\full1.jpg"><figcaption><div class="cap">Викинг</div><div class="sub">Мы в море родились - умрём на море...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\03\v2.jpg" alt="" data-full="assets\neuro\03\full2.jpg"><figcaption><div class="cap">Картина</div><div class="sub">Дон Серхио</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\03\v3.jpg" alt="" data-full="assets\neuro\03\full3.jpg"><figcaption><div class="cap">He's a pirate!</div><div class="sub">Смекаешь?</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\03\v4.jpg" alt="" data-full="assets\neuro\03\full4.jpg"><figcaption><div class="cap">Фильм нуар</div><div class="sub">Опыт научил меня никогда не доверять полицейским. Только подумаешь, что один из них ничего, а он вдруг становится честным...</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\03\v5.jpg" alt="" data-full="assets\neuro\03\full5.jpg"><figcaption><div class="cap">Студия Ghibli</div><div class="sub">Перестань стараться. Гуляй подольше. Смотри на пейзажи. Дремли в полдень.</div></figcaption></figure><figure class="nitem"><img src="assets\neuro\03\v6.jpg" alt="" data-full="assets\neuro\03\full6.jpg"><figcaption><div class="cap">Lego</div></figcaption></figure></div></div><hr class="sep"><div class="work"><h3 class="work-title">Дети и зима</h3><div class="neuro-head"><div class="ncard-before"><div class="mini-cap">Исходник</div><img src="assets\neuro\04\before.jpg" alt="" data-full="assets\neuro\04\before.jpg"></div></div><div class="ngrid"><figure class="nitem"><img src="assets\neuro\04\v1.jpg" alt="" data-full="assets\neuro\04\full1.jpg"><figcaption><div class="cap">Новый год !</div></figcaption></figure></div></div>
 </section>
-<section id="contacts" class="block contacts"><div class="c-row"><div><h2>Как заказать</h2><p>Пришлите фотографию в мессенджер или по почте - отвечу с оценкой и сроком. Оплата после утверждения результата, по QR-коду СБП.</p><div class="btns"><a class="btn" href="https://t.me/artemov2021">Telegram</a><a class="btn" href="https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo">MAX</a><a class="btn" href="mailto:sergart-ai@yandex.ru">E-mail</a></div><div class="email-line">Почта: <span class="email" data-copy="sergart-ai@yandex.ru" title="Нажмите, чтобы скопировать адрес">sergart-ai@yandex.ru</span><span class="hint">- нажмите на адрес, чтобы скопировать</span></div></div><img class="logo" src="assets/logo.png" alt=""></div></section>
+<section id="prices" class="block"><h2>Ориентировочные цены</h2><ul class="prices"><li><span>Реставрация и колоризация</span><span class="price">от 80 руб</span></li><li><span>Нейрофото</span><span class="price">от 100 руб</span></li><li><span>Оживление 5-10 сек</span><span class="price">от 350-700 руб</span></li><li><span>Видео-история из нескольких фото ( +титры,музыка)</span><span class="price">от 450 руб/фото</span></li></ul></section>
+<section id="contacts" class="block contacts"><div class="c-row"><div><h2>Как заказать</h2><p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. Оплата после утверждения результата, по QR-коду СБП.</p><div class="btns"><a class="btn" href="https://t.me/artemov2021">Telegram</a><a class="btn" href="https://max.ru/u/f9LHodD0cOKZEKhqrZ2hdiB09oGGAsSAJkc4VdOMiMO9raqRUnZr1kVILHo">MAX</a><a class="btn" href="mailto:sergart-ai@yandex.ru">E-mail</a></div><p class="copy-mail">Почта: <span class="mail" data-copy="sergart-ai@yandex.ru">sergart-ai@yandex.ru</span> - нажмите на адрес, чтобы скопировать</p></div><img class="logo" src="assets/logo.png" alt=""></div></section>
 <footer>ART Restore &#169; 2026</footer>
 <div id="lightbox"><img src="" alt=""></div>
 </div>
@@ -132,24 +131,23 @@ document.querySelectorAll('img[data-full]').forEach(function (img) {
 });
 lb.addEventListener('click', function () { lb.classList.remove('open'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
-document.querySelectorAll('.email').forEach(function (el) {
-  el.addEventListener('click', function () {
-    var t = el.getAttribute('data-copy');
+document.querySelectorAll('.mail[data-copy]').forEach(function (m) {
+  m.addEventListener('click', function () {
+    var v = m.getAttribute('data-copy');
     function done() {
-      var old = el.textContent;
-      el.classList.add('copied');
-      el.textContent = 'скопировано!';
-      setTimeout(function () { el.textContent = old; el.classList.remove('copied'); }, 1600);
+      var t = m.textContent;
+      m.textContent = 'скопировано!';
+      setTimeout(function () { m.textContent = t; }, 1200);
     }
     function fallback() {
       var ta = document.createElement('textarea');
-      ta.value = t; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      document.body.removeChild(ta);
+      ta.value = v; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(done).catch(fallback);
-    } else { fallback(); }
+      navigator.clipboard.writeText(v).then(done, fallback);
+    } else fallback();
   });
 });
 </script>
