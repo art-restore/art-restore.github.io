@@ -466,7 +466,7 @@ def build_html(works):
         ('<section id="contacts" class="block contacts">'
          '<div class="c-row"><div>'
          '<h2>Как заказать</h2>'
-         '<p>Пришлите фотографию в мессенджер - отвечу с оценкой и сроком. '
+         '<p>Пришлите фотографию - отвечу с оценкой и сроком. '
          'Оплата после утверждения результата, по QR-коду СБП.</p>'
          '<div class="btns">'
          '<a class="btn" href="%s">Telegram</a>'
