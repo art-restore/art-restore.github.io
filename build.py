@@ -47,6 +47,7 @@ SECTION_TITLES = {
 PRICES = [
     ("Реставрация и колоризация", "от 80 руб"),
     ("Нейрофото", "от 100 руб"),
+    ("Фотосет (5 фото)", "от 450 руб"),
     ("Оживление 5-10 сек", "от 300-600 руб"),
     ("Видео-история из нескольких фото ( +титры,музыка)", "от 400 руб/фото"),
 ]
@@ -307,7 +308,7 @@ nav a { color:#4a3b2a; text-decoration:none; font-size:@@NAV@@px; font-weight:60
 nav a:hover { color:#8a5a2b; }
 nav li { display:flex; align-items:center; gap:15px; }
 nav li + li::before { content:'\\25CF'; color:#c9b795; font-size:11px; line-height:1; }
-section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:30px 0; }
+section.block { background:#fffdf8; border:1px solid #e5dcc9; border-radius:16px; box-shadow:0 2px 10px rgba(60,40,10,.06); padding:30px 26px; margin:50px 0; }
 section.block h2 { font-size:clamp(26px,3.2vw,38px); margin-bottom:6px; }
 section.block > p.lead { color:#6b5d4e; font-size:clamp(12px,2.4vw,20px); margin-bottom:24px; }
 .work { padding:4px 0; }
