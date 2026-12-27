@@ -14,6 +14,10 @@ Image.MAX_IMAGE_PIXELS = 200_000_000
 
 SITE_TITLE  = "Бережно восстановим ваши фотографии"
 SUBTITLE    = "Реставрация, колоризация и оживление старых фотографий"
+
+SITE_URL        = "https://art-restore.github.io"   # адрес сайта - нужен для превью ссылки в мессенджерах
+SITE_DESCRIPTION = SUBTITLE                       # текст под заголовком в превью ссылки
+OG_IMAGE        = "images/logo.png"                # картинка превью (можно указать любой файл из images/)        
 FOOTER_TITLE = "ART Restore &#169; 2026"
 
 TG_URL   = "https://t.me/artemov2021"          # ссылка на Telegram
@@ -508,17 +512,30 @@ def assemble():
     css = css.replace("@@NEURO_CAP@@", str(NEURO_CAP_SIZE))
     css = css.replace("@@NEURO_SUB@@", str(NEURO_SUB_SIZE))
 
+    og = ""
+    if SITE_URL:
+        base = SITE_URL.rstrip("/")
+        og = ('<meta name="description" content="%s">\n'
+              '<meta property="og:type" content="website">\n'
+              '<meta property="og:site_name" content="ART Restore">\n'
+              '<meta property="og:url" content="%s/">\n'
+              '<meta property="og:title" content="%s">\n'
+              '<meta property="og:description" content="%s">\n') % (
+            esc(SITE_DESCRIPTION), esc(base), esc(SITE_TITLE), esc(SITE_DESCRIPTION))
+        ogimg = Path(OG_IMAGE) if OG_IMAGE else None
+        if ogimg and ogimg.exists():
+            og += '<meta property="og:image" content="%s/assets/%s">\n' % (esc(base), ogimg.name)
+            og += '<meta property="og:image:alt" content="%s">\n' % esc(SITE_TITLE)
     html = ('<!DOCTYPE html>\n<html lang="ru">\n<head>\n'
             '<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>%s</title>\n<style>%s</style>\n</head>\n<body>\n%s\n<script>%s</script>\n'
-            '</body>\n</html>\n') % (esc(SITE_TITLE), css, build_html(works), js)
+            '<title>%s</title>\n%s<style>%s</style>\n</head>\n<body>\n%s\n<script>%s</script>\n'
+            '</body>\n</html>\n') % (esc(SITE_TITLE), og, css, build_html(works), js)
 
-    left = re.findall(r"@@[A-Z_x2]+@@", css)
+    left = re.findall(r"@@[A-Z_x2]+@@", css + html)
     for tok in left:
         print("  ! не подставлен токен:", tok)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
-
 
 if __name__ == "__main__":
     works = scan()
